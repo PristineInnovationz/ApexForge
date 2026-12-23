@@ -1,16 +1,16 @@
-# APEX FORGE v3.7 — EOS PPL + Connefi Anatomical Studio Edition
+# APEX FORGE v3.8 — EOS PPL + Free ExerciseDB (1,500+ GIFs) Anatomical Studio
 
 **BUILD. TRANSFORM. PERFORM.**
 
 ## Quick GitHub Pages Deployment
-1. Unzip `apex-forge-v3.7-github.zip`.
+1. Unzip `apex-forge-v3.8-github.zip`.
 2. Open your GitHub repository (`Settings -> Pages` enabled on `main` branch, root `/`).
-3. Upload all extracted files (`index.html`, `manifest.json`, `sw.js`, `icon.svg`, `README.md`, and optional `api/` + `vercel.json`) directly to the **root** of your repository, replacing any existing `index.html`.
+3. Upload all extracted files (`index.html`, `manifest.json`, `sw.js`, `icon.svg`, `README.md`, and optional `api/` + `vercel.json`) directly to the **root** of your repository, replacing your old `index.html`.
 4. Commit changes and wait 1–2 minutes.
 5. Open your live site at `https://<your-username>.github.io/<your-repo-name>/`.
 
-## What's Included
-- **EOS PPL + Finishing Cuts (6-Month Cut)** pinned to Home Dashboard, Explore Splits, and Live Workout Logger with Metabolic Cut Finisher round trackers and Post-Workout Incline Walk + Sauna checklists.
-- **Connefi-Style Anatomical Studio** (`About | History | Progress` tabs, White Studio Lightbox with offline animated canvas / ExerciseDB GIF / custom MP4 playback, and dynamic Red/Blue Front & Back target muscle SVG).
-- **AI Camera & Nutrition Scanner**: Live camera + JPEG compression -> Gemini 2.5 Flash Structured JSON -> Live USDA FoodData Central Cross-Check + Editable food items + Built-in 65+ Food DB.
-- **Gym-Floor Ergonomics**: Screen Wake Lock, 30-Min Express Mode, Pre-Workout Readiness Scaling, `-5/+5` & `-1/+1` steppers, Copy Previous Set, Voice Set Logging, Timestamp-Safe Rest & Fasting Timers with `.ICS` export, and 5-second Undo Toast.
+## What's New in v3.8
+- **Free Keyless ExerciseDB V1 Integration (`https://oss.exercisedb.dev/api/v1`)**: Browse and search 1,500+ animated exercises with zero API key setup, body-part filters, pagination, and session-only caching (respecting weekly URL rotation).
+- **Auto-Matched GIFs for EOS PPL**: Opening any of your 17 EOS PPL lifts in the Connefi-Style Studio automatically fetches its matching animated GIF from ExerciseDB with instant fallback to the built-in offline canvas animator.
+- **1-Tap Add to Active Workout**: Add any of the 1,500 ExerciseDB movements straight into your live workout logger.
+- **Attribution**: Exercise data & 180p GIFs powered by AscendAPI ExerciseDB V1 (free non-commercial tier).

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#07090f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>APEX FORGE v3.7 — BUILD. TRANSFORM. PERFORM.</title>
+  <title>APEX FORGE v3.8 — BUILD. TRANSFORM. PERFORM.</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
@@ -96,6 +96,11 @@
     .btn-green { background: #16a34a; color: #fff; border: none; }
     .btn-red { background: #dc2626; color: #fff; border: none; }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .chip {
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: var(--card2); border: 1px solid var(--border); color: var(--muted); white-space: nowrap;
+    }
+    .chip.active { background: rgba(56,189,248,.2); border-color: var(--blue); color: var(--blue); }
     .input, select, textarea {
       width: 100%; background: var(--bg2); border: 1px solid var(--border);
       border-radius: 10px; padding: 9px 11px; font-size: 13px; color: var(--text);
@@ -106,6 +111,10 @@
     .shelf-card {
       min-width: 245px; max-width: 260px; scroll-snap-align: start; background: var(--card2);
       border: 1px solid var(--border); border-radius: 14px; padding: 14px; flex-shrink: 0;
+    }
+    .ex-thumb {
+      width: 60px; height: 60px; border-radius: 10px; background: #fff; object-fit: contain;
+      flex-shrink: 0; border: 1px solid var(--border);
     }
     .set-row {
       display: grid; grid-template-columns: 36px 1fr 1fr 44px 32px; gap: 6px; align-items: center;
@@ -128,8 +137,10 @@
     }
     .lightbox {
       background: #ffffff; color: #0f172a; border-radius: 16px; padding: 14px;
-      position: relative; text-align: center; margin: 10px 0 14px;
+      position: relative; text-align: center; margin: 10px 0 14px; min-height: 210px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
+    .lightbox img, .lightbox video { max-height: 230px; max-width: 100%; border-radius: 10px; object-fit: contain; }
     .tab-bar { display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
     .tab-bar button { padding: 8px 14px; font-weight: 700; font-size: 13px; color: var(--muted); border-bottom: 2px solid transparent; }
     .tab-bar button.active { color: var(--blue); border-bottom-color: var(--blue); }
@@ -158,7 +169,7 @@
       <img src="./icon.svg" alt="APEX FORGE" style="width:30px;height:30px;border-radius:8px;" />
       <div>
         <div style="font-weight:800;font-size:14px;letter-spacing:.05em;">APEX FORGE</div>
-        <div style="font-size:10px;color:var(--blue);">v3.7 • EOS PPL + STUDIO</div>
+        <div style="font-size:10px;color:var(--blue);">v3.8 • FREE EXERCISEDB + EOS PPL</div>
       </div>
     </div>
     <button class="btn btn-sm btn-primary" onclick="switchView('workouts')">Live Logger</button>
@@ -213,7 +224,8 @@
       if (b) { b.style.display = 'flex'; document.getElementById('errMsg').textContent = 'Notice: ' + msg; }
     };
 
-    const STORAGE_KEY = 'apex_forge_v37_state';
+    const STORAGE_KEY = 'apex_forge_v38_state';
+    const EDB_BASE = 'https://oss.exercisedb.dev/api/v1';
 
     const EOS_PPL = {
       programId: "eos_ppl_finisher_6mo",
@@ -232,12 +244,12 @@
           target: ["Chest", "Shoulders", "Triceps"],
           duration: "40 min lift + 10 min cut finisher",
           exercises: [
-            { id: "incline_db_press", name: "Incline Dumbbell Bench Press", sets: 3, reps: "8–10", restSec: 90, rir: "1–2", primary: ["chest"], secondary: ["front_delts","triceps"], pattern: "push", cue: "Bench at 30°. Lower dumbbells to upper chest with elbows tucked ~45° from ribs; press up without clanging weights together." },
-            { id: "machine_chest_press", name: "Machine Chest Press (or Pec Deck Fly)", sets: 3, reps: "10–12", restSec: 90, rir: "1–2", primary: ["chest"], secondary: ["triceps"], pattern: "push", cue: "Keep shoulder blades pinned flat against the pad; drive forward smoothly and pause 1 second at peak contraction." },
-            { id: "seated_db_lateral_raise", name: "Seated Dumbbell Lateral Raise", sets: 4, reps: "12–15", restSec: 60, rir: "1–2", primary: ["side_delts"], secondary: ["traps"], pattern: "raise", cue: "Lead with elbows slightly ahead of your torso, stopping at shoulder height with zero torso swing." },
-            { id: "machine_shoulder_press", name: "Machine Shoulder Press", sets: 3, reps: "10–12", restSec: 90, rir: "1–2", primary: ["front_delts","side_delts"], secondary: ["triceps"], pattern: "push", cue: "Keep core braced and lower handles just to ear level before pressing smoothly overhead." },
-            { id: "cable_rope_pushdown", name: "Cable Rope Triceps Pushdown", sets: 3, reps: "12–15", restSec: 60, rir: "1–2", primary: ["triceps"], secondary: [], pattern: "arm", cue: "Lock elbows tight to your sides; pull the rope down and apart at the bottom, then control up to 90°." },
-            { id: "overhead_cable_extension", name: "Overhead Cable Triceps Extension", sets: 3, reps: "10–12", restSec: 60, rir: "1–2", primary: ["triceps"], secondary: [], pattern: "arm", cue: "Staggered stance, keep upper arms fixed near your ears, and fully extend through the triceps." }
+            { id: "incline_db_press", searchQ: "incline dumbbell bench press", name: "Incline Dumbbell Bench Press", sets: 3, reps: "8–10", restSec: 90, rir: "1–2", primary: ["chest"], secondary: ["front_delts","triceps"], cue: "Bench at 30°. Lower dumbbells to upper chest with elbows tucked ~45° from ribs; press up without clanging weights together." },
+            { id: "machine_chest_press", searchQ: "lever chest press", name: "Machine Chest Press (or Pec Deck Fly)", sets: 3, reps: "10–12", restSec: 90, rir: "1–2", primary: ["chest"], secondary: ["triceps"], cue: "Keep shoulder blades pinned flat against the pad; drive forward smoothly and pause 1 second at peak contraction." },
+            { id: "seated_db_lateral_raise", searchQ: "dumbbell lateral raise", name: "Seated Dumbbell Lateral Raise", sets: 4, reps: "12–15", restSec: 60, rir: "1–2", primary: ["side_delts"], secondary: ["traps"], cue: "Lead with elbows slightly ahead of your torso, stopping at shoulder height with zero torso swing." },
+            { id: "machine_shoulder_press", searchQ: "lever shoulder press", name: "Machine Shoulder Press", sets: 3, reps: "10–12", restSec: 90, rir: "1–2", primary: ["front_delts","side_delts"], secondary: ["triceps"], cue: "Keep core braced and lower handles just to ear level before pressing smoothly overhead." },
+            { id: "cable_rope_pushdown", searchQ: "cable pushdown rope", name: "Cable Rope Triceps Pushdown", sets: 3, reps: "12–15", restSec: 60, rir: "1–2", primary: ["triceps"], secondary: [], cue: "Lock elbows tight to your sides; pull the rope down and apart at the bottom, then control up to 90°." },
+            { id: "overhead_cable_extension", searchQ: "cable overhead triceps extension", name: "Overhead Cable Triceps Extension", sets: 3, reps: "10–12", restSec: 60, rir: "1–2", primary: ["triceps"], secondary: [], cue: "Staggered stance, keep upper arms fixed near your ears, and fully extend through the triceps." }
           ],
           finisher: {
             name: "Push Finishing Cut", rounds: 3, restBetweenRoundsSec: 45, duration: "8–10 min",
@@ -254,12 +266,12 @@
           target: ["Back", "Rear Delts", "Biceps"],
           duration: "40 min lift + 10 min cut finisher",
           exercises: [
-            { id: "wide_lat_pulldown", name: "Wide-Grip Lat Pulldown", sets: 3, reps: "8–12", restSec: 90, rir: "1–2", primary: ["lats"], secondary: ["biceps","rear_delts"], pattern: "pull", cue: "Slight chest lift, pull the bar smoothly to your upper collarbone by driving elbows down toward your hips." },
-            { id: "chest_supported_row", name: "Chest-Supported Row (Machine or Incline DB)", sets: 3, reps: "8–12", restSec: 90, rir: "1–2", primary: ["lats","traps"], secondary: ["rear_delts","biceps"], pattern: "pull", cue: "Keep chest glued to the pad; pull elbows back past your torso and squeeze shoulder blades together for 1 second." },
-            { id: "seated_cable_row", name: "Seated Cable Row (Neutral Grip)", sets: 3, reps: "10–12", restSec: 90, rir: "1–2", primary: ["lats","traps"], secondary: ["biceps","rear_delts"], pattern: "pull", cue: "Sit tall with knees slightly bent; pull handle to your lower ribs without leaning excessively backward." },
-            { id: "cable_face_pull", name: "Cable Face Pull (or Reverse Pec Deck)", sets: 3, reps: "12–15", restSec: 60, rir: "1–2", primary: ["rear_delts","traps"], secondary: [], pattern: "pull", cue: "Pull the rope toward your forehead while externally rotating your hands so thumbs point behind you at the finish." },
-            { id: "incline_db_curl", name: "Incline Dumbbell Curl (or Cable Curl)", sets: 3, reps: "10–12", restSec: 60, rir: "1–2", primary: ["biceps"], secondary: ["forearms"], pattern: "arm", cue: "Keep elbows pinned behind or beside your ribs; curl smoothly without swinging your shoulders forward." },
-            { id: "db_hammer_curl", name: "Dumbbell Hammer Curl", sets: 3, reps: "10–12", restSec: 60, rir: "1–2", primary: ["biceps","forearms"], secondary: [], pattern: "arm", cue: "Neutral thumbs-up grip throughout; control the lowering phase for 2 full seconds." }
+            { id: "wide_lat_pulldown", searchQ: "cable lat pulldown", name: "Wide-Grip Lat Pulldown", sets: 3, reps: "8–12", restSec: 90, rir: "1–2", primary: ["lats"], secondary: ["biceps","rear_delts"], cue: "Slight chest lift, pull the bar smoothly to your upper collarbone by driving elbows down toward your hips." },
+            { id: "chest_supported_row", searchQ: "lever seated row", name: "Chest-Supported Row (Machine or Incline DB)", sets: 3, reps: "8–12", restSec: 90, rir: "1–2", primary: ["lats","traps"], secondary: ["rear_delts","biceps"], cue: "Keep chest glued to the pad; pull elbows back past your torso and squeeze shoulder blades together for 1 second." },
+            { id: "seated_cable_row", searchQ: "cable seated row", name: "Seated Cable Row (Neutral Grip)", sets: 3, reps: "10–12", restSec: 90, rir: "1–2", primary: ["lats","traps"], secondary: ["biceps","rear_delts"], cue: "Sit tall with knees slightly bent; pull handle to your lower ribs without leaning excessively backward." },
+            { id: "cable_face_pull", searchQ: "cable rear delt row", name: "Cable Face Pull (or Reverse Pec Deck)", sets: 3, reps: "12–15", restSec: 60, rir: "1–2", primary: ["rear_delts","traps"], secondary: [], cue: "Pull the rope toward your forehead while externally rotating your hands so thumbs point behind you at the finish." },
+            { id: "incline_db_curl", searchQ: "dumbbell incline curl", name: "Incline Dumbbell Curl (or Cable Curl)", sets: 3, reps: "10–12", restSec: 60, rir: "1–2", primary: ["biceps"], secondary: ["forearms"], cue: "Keep elbows pinned behind or beside your ribs; curl smoothly without swinging your shoulders forward." },
+            { id: "db_hammer_curl", searchQ: "dumbbell hammer curl", name: "Dumbbell Hammer Curl", sets: 3, reps: "10–12", restSec: 60, rir: "1–2", primary: ["biceps","forearms"], secondary: [], cue: "Neutral thumbs-up grip throughout; control the lowering phase for 2 full seconds." }
           ],
           finisher: {
             name: "Pull Finishing Cut", rounds: 3, restBetweenRoundsSec: 50, duration: "8–10 min",
@@ -276,11 +288,11 @@
           target: ["Quads", "Hamstrings", "Glutes", "Calves"],
           duration: "40 min lift + 10 min cut finisher",
           exercises: [
-            { id: "leg_press", name: "Leg Press (45-Degree or Seated Machine)", sets: 3, reps: "10–12", restSec: 120, rir: "1–2", primary: ["quads","glutes"], secondary: ["hamstrings"], pattern: "squat", cue: "Feet shoulder-width apart mid-platform; lower until knees reach ~90° while keeping hips flat on the seat." },
-            { id: "leg_curl", name: "Seated or Lying Leg Curl", sets: 3, reps: "10–15", restSec: 60, rir: "1–2", primary: ["hamstrings"], secondary: ["calves"], pattern: "hinge", cue: "Point toes slightly back toward shins; curl heels smoothly and resist the weight on the way back up." },
-            { id: "db_rdl", name: "Dumbbell Romanian Deadlift (RDL)", sets: 3, reps: "8–10", restSec: 90, rir: "1–2", primary: ["hamstrings","glutes"], secondary: ["lower_back"], pattern: "hinge", cue: "Soft knees, flat back; push hips straight back until you feel a deep hamstring stretch just below the knees." },
-            { id: "leg_extension", name: "Leg Extension", sets: 3, reps: "12–15", restSec: 60, rir: "1–2", primary: ["quads"], secondary: [], pattern: "squat", cue: "Align knee joint with the machine pivot; kick up to full extension, hold 1 second at the top, and lower slowly." },
-            { id: "calf_raise", name: "Standing or Seated Calf Raise", sets: 3, reps: "12–15", restSec: 60, rir: "1–2", primary: ["calves"], secondary: [], pattern: "calf", cue: "Drop heels into a deep 2-second stretch at the bottom of every rep—no bouncing." }
+            { id: "leg_press", searchQ: "sled 45 leg press", name: "Leg Press (45-Degree or Seated Machine)", sets: 3, reps: "10–12", restSec: 120, rir: "1–2", primary: ["quads","glutes"], secondary: ["hamstrings"], cue: "Feet shoulder-width apart mid-platform; lower until knees reach ~90° while keeping hips flat on the seat." },
+            { id: "leg_curl", searchQ: "lever lying leg curl", name: "Seated or Lying Leg Curl", sets: 3, reps: "10–15", restSec: 60, rir: "1–2", primary: ["hamstrings"], secondary: ["calves"], cue: "Point toes slightly back toward shins; curl heels smoothly and resist the weight on the way back up." },
+            { id: "db_rdl", searchQ: "dumbbell romanian deadlift", name: "Dumbbell Romanian Deadlift (RDL)", sets: 3, reps: "8–10", restSec: 90, rir: "1–2", primary: ["hamstrings","glutes"], secondary: ["lower_back"], cue: "Soft knees, flat back; push hips straight back until you feel a deep hamstring stretch just below the knees." },
+            { id: "leg_extension", searchQ: "lever leg extension", name: "Leg Extension", sets: 3, reps: "12–15", restSec: 60, rir: "1–2", primary: ["quads"], secondary: [], cue: "Align knee joint with the machine pivot; kick up to full extension, hold 1 second at the top, and lower slowly." },
+            { id: "calf_raise", searchQ: "standing calf raise", name: "Standing or Seated Calf Raise", sets: 3, reps: "12–15", restSec: 60, rir: "1–2", primary: ["calves"], secondary: [], cue: "Drop heels into a deep 2-second stretch at the bottom of every rep—no bouncing." }
           ],
           finisher: {
             name: "Legs Finishing Cut", rounds: 3, restBetweenRoundsSec: 60, duration: "8–10 min",
@@ -312,8 +324,8 @@
     const DEFAULT_STATE = {
       view: 'home',
       profile: { name: 'James', weight: 220, goalWeight: 180, phase: 'GET SHREDDED', kcalTarget: 2000, proteinTarget: 210, waterTargetMl: 3500 },
-      settings: { geminiKey: '', usdaKey: 'DEMO_KEY', rapidApiKey: '', proxyUrl: '', wakeLock: true, autoRest: true },
-      daily: { waterMl: 1250, steps: 9400, inclineDone: false, saunaDone: false, readiness: { sleep: 8, energy: 8, joints: 8 } },
+      settings: { geminiKey: '', usdaKey: 'DEMO_KEY', wakeLock: true, autoRest: true },
+      daily: { waterMl: 1250, steps: 9400, inclineDone: false, saunaDone: false },
       favorites: ['seated_cable_row', 'incline_db_press'],
       customVideos: {},
       meals: [
@@ -324,14 +336,14 @@
         { name: 'Grilled Chicken Breast', grams: 170, kcal: 281, p: 53, c: 0, f: 6, source: 'USDA Verified' },
         { name: 'Steamed Jasmine Rice', grams: 150, kcal: 195, p: 4, c: 42, f: 0, source: 'USDA Verified' }
       ],
-      fasting: { active: false, protocolHours: 16, startTs: null, targetEndTs: null, dailyStart: '19:00', notify: true },
+      fasting: { active: false, protocolHours: 16, startTs: null, targetEndTs: null },
       activeWorkout: null,
       history: [
         { date: '2026-12-20', exId: 'seated_cable_row', sets: [{ w: 140, r: 12 }, { w: 150, r: 10 }, { w: 150, r: 10 }] },
         { date: '2026-12-21', exId: 'incline_db_press', sets: [{ w: 70, r: 10 }, { w: 75, r: 9 }, { w: 75, r: 8 }] }
       ],
       skills: { pullup: 2, pushup: 3, dip: 2, legs: 2 },
-      coachLog: [{ role: 'ai', text: 'APEX FORGE v3.7 Online. Your EOS PPL + Finishing Cuts (225 -> 180 lbs) is loaded and ready.' }]
+      coachLog: [{ role: 'ai', text: 'APEX FORGE v3.8 Online. Free keyless ExerciseDB (1,500+ animated GIFs) + EOS PPL are wired and ready.' }]
     };
 
     function deepMerge(target, src) {
@@ -362,6 +374,111 @@
       localStorage.removeItem(STORAGE_KEY);
       if ('caches' in window) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
       location.reload();
+    }
+
+    // ---- Free Keyless ExerciseDB V1 Engine (Session-only cache, no permanent URL storage) ----
+    const edbSession = {
+      mode: 'edb', // 'edb' | 'eos'
+      query: '',
+      bodyPart: 'all',
+      offset: 0,
+      items: [],
+      loading: false,
+      error: '',
+      byId: {},
+      matchedGifs: {}
+    };
+
+    function mapMuscleToSvgKeys(list) {
+      const out = new Set();
+      (list || []).forEach(raw => {
+        const s = String(raw).toLowerCase();
+        if (s.includes('pectoral') || s.includes('chest')) out.add('chest');
+        if (s.includes('lat') || s.includes('upper back') || s.includes('back')) out.add('lats');
+        if (s.includes('trap') || s.includes('rhomboid')) out.add('traps');
+        if (s.includes('deltoid') || s.includes('shoulder')) { out.add('front_delts'); out.add('rear_delts'); }
+        if (s.includes('bicep') || s.includes('brachialis')) out.add('biceps');
+        if (s.includes('tricep')) out.add('triceps');
+        if (s.includes('quad')) out.add('quads');
+        if (s.includes('hamstring')) out.add('hamstrings');
+        if (s.includes('glute')) out.add('glutes');
+        if (s.includes('calv') || s.includes('calf') || s.includes('soleus')) out.add('calves');
+        if (s.includes('ab') || s.includes('oblique') || s.includes('core')) out.add('abs');
+      });
+      return [...out];
+    }
+
+    function normalizeEdbItem(raw) {
+      const id = raw.exerciseId || raw.id || ('edb_' + Math.random().toString(36).slice(2, 9));
+      const item = {
+        id,
+        isEdb: true,
+        name: (raw.name || 'Exercise').replace(/\w/g, c => c.toUpperCase()),
+        gifUrl: raw.gifUrl || '',
+        bodyParts: raw.bodyParts || [],
+        equipments: raw.equipments || [],
+        targetMuscles: raw.targetMuscles || [],
+        secondaryMuscles: raw.secondaryMuscles || [],
+        primary: mapMuscleToSvgKeys(raw.targetMuscles),
+        secondary: mapMuscleToSvgKeys(raw.secondaryMuscles),
+        instructions: raw.instructions || [],
+        cue: (raw.instructions || []).join(' '),
+        sets: 3, reps: '10–12', restSec: 90, rir: '1–2'
+      };
+      edbSession.byId[id] = item;
+      return item;
+    }
+
+    async function fetchExerciseDB(append = false) {
+      if (edbSession.loading) return;
+      edbSession.loading = true;
+      edbSession.error = '';
+      if (!append) { edbSession.offset = 0; edbSession.items = []; }
+      render();
+      try {
+        let url = '';
+        const q = edbSession.query.trim();
+        if (q) {
+          url = `${EDB_BASE}/exercises/search?q=${encodeURIComponent(q)}&limit=24&offset=${edbSession.offset}`;
+        } else if (edbSession.bodyPart !== 'all') {
+          url = `${EDB_BASE}/exercises/search?q=${encodeURIComponent(edbSession.bodyPart)}&limit=24&offset=${edbSession.offset}`;
+        } else {
+          url = `${EDB_BASE}/exercises?limit=24&offset=${edbSession.offset}`;
+        }
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const arr = Array.isArray(json) ? json : (json.data || json.exercises || []);
+        const mapped = arr.map(normalizeEdbItem);
+        edbSession.items = append ? [...edbSession.items, ...mapped] : mapped;
+        edbSession.offset += mapped.length;
+      } catch (err) {
+        edbSession.error = `Could not reach ExerciseDB (${err.message}). Switched safely to offline mode or retry.`;
+      } finally {
+        edbSession.loading = false;
+        render();
+      }
+    }
+
+    async function autoFetchGifForEos(ex) {
+      if (!ex || ex.gifUrl || edbSession.matchedGifs[ex.id]) return;
+      try {
+        const q = ex.searchQ || ex.name;
+        const r = await fetch(`${EDB_BASE}/exercises/search?q=${encodeURIComponent(q)}&limit=1`);
+        if (!r.ok) return;
+        const j = await r.json();
+        const arr = Array.isArray(j) ? j : (j.data || []);
+        if (arr[0]?.gifUrl) {
+          edbSession.matchedGifs[ex.id] = arr[0].gifUrl;
+          const img = document.getElementById('studioGifImg');
+          if (img) {
+            img.src = arr[0].gifUrl;
+            img.style.display = 'block';
+            const cvs = document.getElementById('studioCanvas');
+            if (cvs) cvs.style.display = 'none';
+          }
+        }
+      } catch {}
     }
 
     // Undo Toast
@@ -407,8 +524,12 @@
       }, 400);
     }
 
-    function allExercises() {
+    function eosExercises() {
       return EOS_PPL.days.flatMap(d => d.exercises.map(e => ({ ...e, dayName: d.name })));
+    }
+
+    function findExercise(id) {
+      return edbSession.byId[id] || eosExercises().find(e => e.id === id) || eosExercises()[0];
     }
 
     function launchPPLDay(dayId) {
@@ -430,10 +551,28 @@
       save(); render();
     }
 
+    function addExerciseToActiveWorkout(exId) {
+      const ex = findExercise(exId);
+      if (!state.activeWorkout) {
+        state.activeWorkout = { title: 'Custom APEX Session', dayId: 'custom', express: false, finisherRounds: [], finisher: null, exercises: [] };
+      }
+      state.activeWorkout.exercises.push({
+        id: ex.id, name: ex.name, sets: 3, reps: ex.reps || '10–12', restSec: ex.restSec || 90, rir: ex.rir || '1–2',
+        cue: ex.cue || 'Control eccentric for 2 seconds and lock in full range of motion.',
+        rows: [{ w: 50, r: 10, done: false }, { w: 50, r: 10, done: false }, { w: 50, r: 10, done: false }]
+      });
+      closeStudio();
+      state.view = 'workouts';
+      save(); render();
+    }
+
     function switchView(v) {
       stopCamera();
       state.view = v;
       save(); render();
+      if (v === 'library' && edbSession.mode === 'edb' && edbSession.items.length === 0 && !edbSession.loading) {
+        fetchExerciseDB(false);
+      }
     }
 
     // Camera & Nutrition Scanner
@@ -539,18 +678,21 @@
     // Connefi-Style Anatomical Studio Modal
     let studioAnim = null, studioPaused = false, studioSlow = false;
     function openStudio(exId, tab = 'about') {
-      const ex = allExercises().find(e => e.id === exId) || allExercises()[0];
+      const ex = findExercise(exId);
       const isFav = state.favorites.includes(ex.id);
       const hist = state.history.filter(h => h.exId === ex.id);
+      const customVid = state.customVideos[ex.id];
+      const liveGif = ex.gifUrl || edbSession.matchedGifs[ex.id] || '';
       const modal = document.getElementById('studioModal');
       const body = document.getElementById('studioBody');
       modal.classList.add('open');
       const col = (m) => ex.primary?.includes(m) ? '#ef4444' : (ex.secondary?.includes(m) ? '#3b82f6' : '#475569');
+
       body.innerHTML = `
         <div class="between" style="margin-bottom:10px;">
           <div>
             <div style="font-weight:800;font-size:16px;">${ex.name}</div>
-            <div class="muted">${ex.dayName || 'APEX FORGE Studio'} • RIR ${ex.rir} • Rest ${ex.restSec}s</div>
+            <div class="muted">${ex.isEdb ? `ExerciseDB • ${(ex.equipments||[]).join(', ')}` : (ex.dayName || 'EOS PPL Studio')} • Rest ${ex.restSec||90}s</div>
           </div>
           <button class="btn btn-sm" onclick="closeStudio()">✕ Close</button>
         </div>
@@ -561,17 +703,19 @@
         </div>
         ${tab==='about' ? `
           <div class="lightbox">
-            ${state.customVideos[ex.id] ? `<video src="${state.customVideos[ex.id]}" autoplay loop muted playsinline style="max-height:220px;border-radius:10px;"></video>` : `<canvas id="studioCanvas" width="320" height="190"></canvas>`}
+            ${customVid ? `<video src="${customVid}" autoplay loop muted playsinline></video>` : `
+              <img id="studioGifImg" src="${liveGif}" alt="${ex.name}" style="display:${liveGif?'block':'none'};" onerror="this.style.display='none';document.getElementById('studioCanvas').style.display='block';" />
+              <canvas id="studioCanvas" width="320" height="190" style="display:${liveGif?'none':'block'};"></canvas>
+            `}
             <div class="row" style="justify-content:center;margin-top:8px;">
-              <button class="btn btn-sm" style="background:#0f172a;color:#fff;" onclick="studioPaused=!studioPaused">${studioPaused?'▶ Play':'⏸ Pause'}</button>
-              <button class="btn btn-sm" style="background:#0f172a;color:#fff;" onclick="studioSlow=!studioSlow">${studioSlow?'1.0x':'0.5x Slow-Mo'}</button>
-              <button class="btn btn-sm" style="background:#0f172a;color:#fff;" onclick="attachCustomVideo('${ex.id}')">🎞️ Attach MP4/GIF</button>
+              ${!liveGif && !customVid ? `<button class="btn btn-sm" style="background:#0f172a;color:#fff;" onclick="studioPaused=!studioPaused">${studioPaused?'▶ Play':'⏸ Pause'}</button>` : ''}
+              <button class="btn btn-sm" style="background:#0f172a;color:#fff;" onclick="attachCustomVideo('${ex.id}')">🎞️ Custom MP4/GIF</button>
             </div>
           </div>
           <div class="row" style="margin-bottom:12px;">
             <button class="btn btn-sm ${isFav?'btn-gold':''}" onclick="toggleFav('${ex.id}')">${isFav?'★ Favorited':'☆ Favorite'}</button>
             <a class="btn btn-sm" target="_blank" href="https://www.youtube.com/results?search_query=${encodeURIComponent(ex.name + ' proper form')}">▶ YouTube</a>
-            <button class="btn btn-sm btn-primary" onclick="launchPPLDay('${ex.dayName?.includes('Pull')?'pull':ex.dayName?.includes('Legs')?'legs':'push'}');closeStudio()">+ Load Day</button>
+            <button class="btn btn-sm btn-primary" onclick="addExerciseToActiveWorkout('${ex.id}')">+ Add to Workout</button>
           </div>
           <div class="card">
             <div style="font-weight:700;margin-bottom:8px;">Target Muscles <span class="badge badge-red">Primary Red</span> <span class="badge">Secondary Blue</span></div>
@@ -583,7 +727,7 @@
                 <circle cx="86" cy="44" r="9" fill="${col('front_delts')}"/>
                 <rect x="26" y="54" width="12" height="28" rx="5" fill="${col('biceps')}"/>
                 <rect x="82" y="54" width="12" height="28" rx="5" fill="${col('biceps')}"/>
-                <rect x="45" y="64" width="30" height="34" rx="5" fill="#475569"/>
+                <rect x="45" y="64" width="30" height="34" rx="5" fill="${col('abs')}"/>
                 <rect x="40" y="102" width="17" height="42" rx="6" fill="${col('quads')}"/>
                 <rect x="63" y="102" width="17" height="42" rx="6" fill="${col('quads')}"/>
                 <text x="60" y="172" text-anchor="middle" fill="#94a3b8" font-size="10">FRONT</text>
@@ -605,7 +749,10 @@
               </svg>
             </div>
           </div>
-          <div class="card"><div style="font-weight:700;margin-bottom:4px;">Form Cue</div><div class="muted" style="color:var(--text);">${ex.cue}</div></div>
+          <div class="card">
+            <div style="font-weight:700;margin-bottom:6px;">How to Perform</div>
+            ${ex.instructions?.length ? `<ol style="padding-left:18px;margin:0;font-size:13px;">${ex.instructions.map(s=>`<li style="margin-bottom:4px;">${s.replace(/^Step:\d+\s*/i,'')}</li>`).join('')}</ol>` : `<div class="muted" style="color:var(--text);">${ex.cue}</div>`}
+          </div>
         ` : tab==='history' ? `
           ${hist.length ? hist.map(h => `<div class="card"><b>${h.date}</b><div class="muted">${h.sets.map((s,i)=>`Set ${i+1}: ${s.w} lbs × ${s.r}`).join(' • ')}</div></div>`).join('') : '<div class="card muted">No logged sessions yet for this exercise.</div>'}
         ` : `
@@ -615,7 +762,12 @@
           </div>
         `}
       `;
-      if (tab === 'about' && !state.customVideos[ex.id]) startStudioCanvas(ex);
+      if (tab === 'about' && !customVid) {
+        if (!liveGif) {
+          startStudioCanvas(ex);
+          autoFetchGifForEos(ex);
+        }
+      }
     }
     function closeStudio() {
       document.getElementById('studioModal').classList.remove('open');
@@ -627,7 +779,7 @@
       save(); openStudio(id, 'about');
     }
     function attachCustomVideo(id) {
-      const u = prompt('Paste MP4/WebM/GIF URL (MoveKit, RepDB, Cloudflare R2, or ExerciseDB):', state.customVideos[id] || '');
+      const u = prompt('Paste MP4/WebM/GIF URL (MoveKit, RepDB, Cloudflare R2):', state.customVideos[id] || '');
       if (u !== null) { state.customVideos[id] = u.trim(); save(); openStudio(id, 'about'); }
     }
     function startStudioCanvas(ex) {
@@ -641,11 +793,9 @@
         const p = (Math.sin(t) + 1) / 2;
         ctx.clearRect(0, 0, c.width, c.height);
         ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, c.width, c.height);
-        // Simple crisp biomechanical motion arc
         ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 6; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(110, 150); ctx.lineTo(140, 105); ctx.lineTo(140, 62); ctx.stroke();
         ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.arc(140, 44, 12, 0, Math.PI * 2); ctx.fill();
-        // Animated working limb & pulsing crimson target muscle
         const reach = 140 + 48 + p * 36;
         ctx.strokeStyle = `rgba(239,68,68,${0.55 + p * 0.45})`; ctx.lineWidth = 10;
         ctx.beginPath(); ctx.moveTo(140, 72); ctx.lineTo(reach, 82 - p * 18); ctx.stroke();
@@ -656,7 +806,6 @@
       draw();
     }
 
-    // Fasting .ICS Export
     function exportFastingICS() {
       const start = state.fasting.startTs ? new Date(state.fasting.startTs) : new Date();
       const end = new Date(start.getTime() + state.fasting.protocolHours * 3600000);
@@ -717,8 +866,8 @@ END:VCALENDAR`;
 
           <div class="card">
             <div class="between">
-              <div><b>Connefi-Style Anatomical Studio</b><div class="muted">Tap any exercise for animated form, Red/Blue muscle map & history</div></div>
-              <button class="btn btn-sm btn-primary" onclick="openStudio('seated_cable_row')">Open Studio Preview</button>
+              <div><b>Free ExerciseDB Anatomical Studio (1,500+ GIFs)</b><div class="muted">Zero API key required — live 3D animations, Red/Blue muscle maps & form steps</div></div>
+              <button class="btn btn-sm btn-primary" onclick="switchView('library')">Explore 1,500+ Exercises</button>
             </div>
           </div>
         `;
@@ -800,20 +949,55 @@ END:VCALENDAR`;
           `}
         `;
       } else if (state.view === 'library') {
-        const list = allExercises();
+        const parts = ['all','chest','back','shoulders','biceps','triceps','quads','hamstrings','glutes','calves','abs'];
         m.innerHTML = `
-          <h2 style="margin-top:0;">Connefi-Style Anatomical Studio</h2>
-          <div class="grid grid-2">
-            ${list.map(ex => `
-              <div class="card" style="cursor:pointer;" onclick="openStudio('${ex.id}')">
-                <div class="between">
-                  <b>${ex.name}</b>
-                  <span>${state.favorites.includes(ex.id)?'★':''}</span>
-                </div>
-                <div class="muted" style="margin-top:4px;">Primary: ${ex.primary.join(', ')} • RIR ${ex.rir}</div>
-              </div>
-            `).join('')}
+          <div class="between" style="margin-bottom:10px;">
+            <div>
+              <h2 style="margin:0;">Anatomical Studio</h2>
+              <div class="muted">Free ExerciseDB V1 (1,500+ GIFs, no key required) & EOS PPL Core</div>
+            </div>
+            <div class="row">
+              <button class="btn btn-sm ${edbSession.mode==='edb'?'btn-primary':''}" onclick="edbSession.mode='edb';if(!edbSession.items.length)fetchExerciseDB(false);else render()">🌐 Live ExerciseDB (1,500+)</button>
+              <button class="btn btn-sm ${edbSession.mode==='eos'?'btn-gold':''}" onclick="edbSession.mode='eos';render()">🔥 EOS PPL Core (17)</button>
+            </div>
           </div>
+
+          ${edbSession.mode === 'edb' ? `
+            <div class="card">
+              <div class="row" style="margin-bottom:10px;">
+                <input id="edbSearch" class="input" style="flex:1;" placeholder="Search 1,500+ exercises (e.g. seated row, lateral raise, curl, press)..." value="${edbSession.query}" onkeydown="if(event.key==='Enter'){edbSession.query=this.value;fetchExerciseDB(false);}" />
+                <button class="btn btn-primary" onclick="edbSession.query=document.getElementById('edbSearch').value;fetchExerciseDB(false)">Search</button>
+              </div>
+              <div class="row" style="overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px;">
+                ${parts.map(p => `<button class="chip ${edbSession.bodyPart===p?'active':''}" onclick="edbSession.bodyPart='${p}';edbSession.query='';fetchExerciseDB(false)">${p.toUpperCase()}</button>`).join('')}
+              </div>
+            </div>
+            ${edbSession.error ? `<div class="card" style="border-color:var(--red);">${edbSession.error}</div>` : ''}
+            ${edbSession.loading && !edbSession.items.length ? `<div class="card muted">Loading animated exercises from oss.exercisedb.dev...</div>` : `
+              <div class="grid grid-2">
+                ${edbSession.items.map(ex => `
+                  <div class="card" style="cursor:pointer;display:flex;gap:12px;align-items:center;" onclick="openStudio('${ex.id}')">
+                    ${ex.gifUrl ? `<img class="ex-thumb" src="${ex.gifUrl}" loading="lazy" alt="${ex.name}" />` : ''}
+                    <div style="flex:1;min-width:0;">
+                      <div style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ex.name}</div>
+                      <div class="muted" style="margin-top:3px;">${(ex.targetMuscles||[]).join(', ')} • ${(ex.equipments||[]).join(', ')}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+              ${edbSession.items.length ? `<div style="text-align:center;margin:10px 0;"><button class="btn btn-primary" onclick="fetchExerciseDB(true)">${edbSession.loading?'Loading...':'Load More Exercises'}</button></div>` : ''}
+            `}
+            <div class="muted" style="text-align:center;margin-top:12px;">Exercise data & 180p GIF media powered by <b>AscendAPI ExerciseDB V1</b> (free non-commercial tier).</div>
+          ` : `
+            <div class="grid grid-2">
+              ${eosExercises().map(ex => `
+                <div class="card" style="cursor:pointer;" onclick="openStudio('${ex.id}')">
+                  <div class="between"><b>${ex.name}</b><span>${state.favorites.includes(ex.id)?'★':''}</span></div>
+                  <div class="muted" style="margin-top:4px;">Primary: ${ex.primary.join(', ')} • RIR ${ex.rir} • Auto-matches live GIF on tap</div>
+                </div>
+              `).join('')}
+            </div>
+          `}
         `;
       } else if (state.view === 'nutrition') {
         const scanTot = state.scannerItems.reduce((a, b) => ({ kcal: a.kcal + b.kcal, p: a.p + b.p, c: a.c + b.c, f: a.f + b.f }), { kcal: 0, p: 0, c: 0, f: 0 });
@@ -915,6 +1099,7 @@ END:VCALENDAR`;
         m.innerHTML = `
           <h2 style="margin-top:0;">Profile, API Keys & Backup</h2>
           <div class="card grid">
+            <div class="muted"><b>ExerciseDB V1:</b> Connected automatically via free keyless <code>oss.exercisedb.dev</code> (1,500+ animated GIFs).</div>
             <label>Gemini API Key (for Live Camera Vision & Coach)<input class="input" type="password" value="${state.settings.geminiKey}" onchange="state.settings.geminiKey=this.value.trim();save()" placeholder="AIza..." /></label>
             <label>USDA FoodData Central Key<input class="input" value="${state.settings.usdaKey}" onchange="state.settings.usdaKey=this.value.trim();save()" /></label>
             <label class="row"><input type="checkbox" ${state.settings.wakeLock?'checked':''} onchange="state.settings.wakeLock=this.checked;save()" /> Enable Screen Wake Lock during workouts</label>
@@ -996,7 +1181,7 @@ END:VCALENDAR`;
     function exportBackup() {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-      a.download = 'apex-forge-v37-backup.json'; a.click();
+      a.download = 'apex-forge-v38-backup.json'; a.click();
     }
 
     if ('serviceWorker' in navigator) {
