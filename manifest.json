@@ -1,0 +1,19 @@
+{
+  "name": "APEX FORGE — AI Fitness & Human Performance",
+  "short_name": "APEX FORGE",
+  "description": "BUILD. TRANSFORM. PERFORM. Complete AI Fitness, EOS PPL, Connefi Anatomical Studio & USDA Nutrition Ecosystem.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07090f",
+  "theme_color": "#07090f",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
